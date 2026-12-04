@@ -1,88 +1,110 @@
 # x2pdf
 
-Extraction interactive de la fonction de distribution de paires (PDF, G(r)) à partir de
-données de diffusion des rayons X / électrons, via une interface web [Streamlit](https://streamlit.io).
+[![PyPI](https://img.shields.io/pypi/v/x2pdf.svg)](https://pypi.org/project/x2pdf/)
 
-Le calcul suit le formalisme de PDFgetX3 :
+Interactive extraction of the pair distribution function (PDF, G(r)) from X-ray / electron
+scattering data, through a [Streamlit](https://streamlit.io) web interface.
 
-1. soustraction optionnelle d'un fond (référence) : `I = Iexp - bgscale * Iref`
-2. mise à l'échelle affine à grand Q
-3. fonction de structure réduite `F(Q) = Q (S(Q) - 1)` à partir de `<f²>` et `<f>²`
-4. suppression du fond polynomial (paramètre `rpoly`)
-5. modification de Lorch optionnelle
-6. transformée de Fourier en sinus → G(r)
+The calculation follows the PDFgetX3 formalism:
 
-Les facteurs de diffusion atomiques sont calculés avec les coefficients de
-Waasmaier & Kirfel (*Acta Cryst.* (1995). A51, 416-431), tabulés dans `elements_info.yaml`.
+1. optional background (reference) subtraction: `I = Iexp - bgscale * Iref`
+2. affine scaling at high Q
+3. reduced structure function `F(Q) = Q (S(Q) - 1)` from `<f²>` and `<f>²`
+4. polynomial background removal (`rpoly` parameter)
+5. optional Lorch modification
+6. sine Fourier transform → G(r)
+
+Atomic scattering factors are computed with the Waasmaier & Kirfel coefficients
+(*Acta Cryst.* (1995). A51, 416-431), tabulated in `elements_info.yaml`.
 
 ## Installation
 
-Python ≥ 3.9 requis.
+Python ≥ 3.9 is required. Install from [PyPI](https://pypi.org/project/x2pdf/):
 
 ```bash
-git clone <url-du-depot>
+pip install x2pdf
+```
+
+It is recommended to use a dedicated virtual environment (`venv`, conda…):
+
+```bash
+python -m venv x2pdf-env
+source x2pdf-env/bin/activate    # Windows: x2pdf-env\Scripts\activate
+pip install x2pdf
+```
+
+To upgrade to the latest release:
+
+```bash
+pip install --upgrade x2pdf
+```
+
+### Development install
+
+```bash
+git clone https://github.com/nicoratel/x2pdf.git
 cd x2pdf
 pip install -e .
 ```
 
-> La version du paquet est déduite du tag git (`setuptools-scm`). Sans dépôt git,
-> la version `0.0.0` est utilisée.
+> The package version is derived from the git tag (`setuptools-scm`). Without a git
+> repository, version `0.0.0` is used.
 
-## Utilisation
+## Usage
 
 ```bash
 x2pdf
 ```
 
-Cette commande lance l'application Streamlit dans le navigateur. Les arguments
-supplémentaires sont transmis à Streamlit, par exemple :
+This starts the Streamlit application in your browser. Additional arguments are passed
+to Streamlit, for example:
 
 ```bash
 x2pdf --server.port 8502
 x2pdf --server.headless true
 ```
 
-### Onglet « Define Sample and Reference »
+### "Define Sample and Reference" tab
 
-- Renseigner la **longueur d'onde** (Å) et l'**unité** de l'axe des abscisses des fichiers :
-  `tth` (2θ), `q_nm` (Q en nm⁻¹) ou `q_A` (Q en Å⁻¹).
-- Charger le fichier de l'**échantillon** et, optionnellement, celui de la **référence**
-  (fond : capillaire, porte-échantillon…).
-- Format des fichiers : texte à deux colonnes (abscisse, intensité), lisible par `numpy.loadtxt`.
+- Enter the **wavelength** (Å) and the **unit** of the x axis of your files:
+  `tth` (2θ), `q_nm` (Q in nm⁻¹) or `q_A` (Q in Å⁻¹).
+- Upload the **sample** file and, optionally, the **reference** file
+  (background: capillary, sample holder…).
+- File format: two-column text file (x axis, intensity), readable by `numpy.loadtxt`.
 
-### Onglet « Extract xPDF »
+### "Extract xPDF" tab
 
-- Saisir la **composition chimique** (ex. `Au`, `NaCl`, `Au3Cu`).
-- Choisir `rmin`, `rmax`, `rstep` et, éventuellement, un nom d'échantillon.
-- Ajuster les paramètres avec les curseurs : `bgscale`, `qmin`, `qmax`, `qmaxinst`, `rpoly`, Lorch.
-- Avec une référence, le bouton **Optimize bgscale** cherche le `bgscale` qui maximise un pic
-  de la PDF (position et tolérance réglables).
-- **Download PDF Results** télécharge le résultat au format `.gr`
-  (`<nom_échantillon>.gr`, ou `xPDF_results.gr` par défaut).
+- Enter the **chemical composition** (e.g. `Au`, `NaCl`, `Au3Cu`).
+- Choose `rmin`, `rmax`, `rstep` and, optionally, a sample name.
+- Adjust the parameters with the sliders: `bgscale`, `qmin`, `qmax`, `qmaxinst`, `rpoly`, Lorch.
+- With a reference file, the **Optimize bgscale** button finds the `bgscale` that maximises
+  a PDF peak (position and tolerance are adjustable).
+- **Download PDF Results** downloads the result as a `.gr` file
+  (`<sample_name>.gr`, or `xPDF_results.gr` by default).
 
-## Utilisation en bibliothèque
+## Library usage
 
 ```python
 from x2pdf.utilities import read_file
 from x2pdf.pdf_extraction import compute_xPDF
 
-q, I = read_file("echantillon.xy", wavelength=0.71, unit="tth")
+q, I = read_file("sample.xy", wavelength=0.71, unit="tth")
 ```
 
-Voir la docstring de `compute_xPDF` pour la liste complète des paramètres.
+See the `compute_xPDF` docstring for the full list of parameters.
 
-## Structure
+## Project layout
 
 ```
 src/x2pdf/
-├── cli.py             # point d'entrée `x2pdf`
-├── I2PDF.py           # application Streamlit
-├── pdf_extraction.py  # calcul de la PDF
-├── compute_f0.py      # facteurs de diffusion atomiques
-├── utilities.py       # lecture des fichiers, conversions 2θ / Q
-└── elements_info.yaml # coefficients de Waasmaier & Kirfel
+├── cli.py             # `x2pdf` entry point
+├── I2PDF.py           # Streamlit application
+├── pdf_extraction.py  # PDF calculation
+├── compute_f0.py      # atomic scattering factors
+├── utilities.py       # file reading, 2θ / Q conversions
+└── elements_info.yaml # Waasmaier & Kirfel coefficients
 ```
 
-## Auteur
+## Author
 
 Nicolas Ratel-Ramond
