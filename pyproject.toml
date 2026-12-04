@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "x2pdf"
 dynamic = ["version"]  # taken from the git tag (v1.2.3 -> 1.2.3)
-description = "Interactive PDF extraction from X-ray/electron scattering data"
+description = "Interactive PDF extraction from X-ray scattering data"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [{ name = "Nicolas Ratel-Ramond" }]
@@ -22,7 +22,7 @@ dependencies = [
 x2pdf = "x2pdf.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/OWNER/REPO"  # TODO: à adapter
+Homepage = "https://github.com/nicoratel/x2pdf"  
 
 [tool.setuptools.packages.find]
 where = ["src"]
