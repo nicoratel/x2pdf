@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77", "setuptools-scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "x2pdf"
+dynamic = ["version"]  # taken from the git tag (v1.2.3 -> 1.2.3)
+description = "Interactive PDF extraction from X-ray/electron scattering data"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Nicolas Ratel-Ramond" }]
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "pyyaml",
+    "streamlit",
+    "plotly",
+]
+
+[project.scripts]
+x2pdf = "x2pdf.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/OWNER/REPO"  # TODO: à adapter
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+x2pdf = ["elements_info.yaml"]
+
+[tool.setuptools_scm]
+fallback_version = "0.0.0"  # utilisée si aucun dépôt git / tag n'est disponible
